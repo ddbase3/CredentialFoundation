@@ -242,31 +242,20 @@ or `replay_detected`.
 
 ## Managed encryption contracts
 
-Encryption profiles are a separate lifecycle from API tokens. The same foundation
-exposes `IEncryptionTargetProvider`, `IEncryptionProfileService`,
-`EncryptionTargetDefinition`, and `EncryptionKeyMaterial`. Consumers use only
-these contracts and do not import KeyHarbor classes.
+Encryption profiles are a separate lifecycle from API tokens. The foundation
+exposes `IEncryptionProfileService` and `EncryptionKeyMaterial`. Consumers use
+these contracts without importing KeyHarbor classes. A project or host supplies
+the normal `IEncryptionProfileService` binding.
 
-A classmap-discoverable provider enumerates **configured instances**, not just
-implementation classes. Its target IDs must remain globally stable and distinct.
-A project or host supplies the normal `IEncryptionProfileService` binding.
-For example:
-
-```php
-final class ExampleEncryptionTargets implements IEncryptionTargetProvider {
-	public static function getName(): string { return 'exampleencryptiontargets'; }
-	public function getTargets(): array {
-		return [new EncryptionTargetDefinition('example:document-store', 'Document Store')];
-	}
-}
-```
-
-On new writes, consumers call `getWriteKey($targetId)`; a null result means no
-assignment. With an assignment, failures must stop the write rather than write
-plaintext. Consumers persist the returned versioned method and globally unique
-key ID beside the ciphertext. For reads they call `getReadKey($method, $keyId)`
-to resolve historical keys independently of today's assignments. The provider
-must never assume that removing an assignment means older data no longer exists.
+Configuration schemas can populate an optional profile-ID selection from
+`getProfileIds()`, which returns IDs only, without resolving secret sources.
+Consumers own and persist their selected profile ID. On new writes, call
+`getWriteKey($profileId)` with that ID or explicit `null` for unencrypted writes.
+Invalid or unavailable non-null references fail rather than write plaintext.
+Persist the returned versioned method and globally unique key ID beside the
+ciphertext. For reads, `getReadKey($method, $keyId)` resolves historical keys
+independently of the current configuration. A changed or empty profile selection
+never proves old ciphertext has been removed.
 
 The foundation is not a key vault and cannot assert that historical ciphertext
 has been destroyed. Cryptographic implementations remain under BASE3 `ICrypt`.

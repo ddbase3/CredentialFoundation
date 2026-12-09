@@ -23,7 +23,6 @@ use Base3\CredentialFoundation\Api\ICredentialAccess;
 use Base3\CredentialFoundation\Api\ICredentialOperationAccess;
 use Base3\CredentialFoundation\Api\ICredentialServiceProvider;
 use Base3\CredentialFoundation\Api\IEncryptionProfileService;
-use Base3\CredentialFoundation\Api\IEncryptionTargetProvider;
 use Base3\CredentialFoundation\Dto\CredentialAuthenticationResult;
 use Base3\CredentialFoundation\Dto\EncryptionKeyMaterial;
 use PHPUnit\Framework\TestCase;
@@ -48,21 +47,19 @@ final class CredentialInterfaceContractTest extends TestCase {
 		}
 	}
 
-	public function testEncryptionProfileContractHasExplicitAssignmentWriteAndHistoricalReadMethods(): void {
-		foreach (['getAssignedProfileId', 'getWriteKey', 'getReadKey'] as $name) {
+	public function testEncryptionProfileContractHasCatalogDirectWriteAndHistoricalReadMethods(): void {
+		foreach (['getProfileIds', 'getWriteKey', 'getReadKey'] as $name) {
 			self::assertTrue(method_exists(IEncryptionProfileService::class, $name));
 		}
 
-		self::assertSame('string', (new ReflectionMethod(IEncryptionProfileService::class, 'getAssignedProfileId'))->getReturnType()?->getName());
-		self::assertTrue((new ReflectionMethod(IEncryptionProfileService::class, 'getAssignedProfileId'))->getReturnType()?->allowsNull());
+		self::assertSame('array', (new ReflectionMethod(IEncryptionProfileService::class, 'getProfileIds'))->getReturnType()?->getName());
+		self::assertTrue((new ReflectionMethod(IEncryptionProfileService::class, 'getWriteKey'))->getParameters()[0]->getType()?->allowsNull());
 		self::assertSame(EncryptionKeyMaterial::class, (new ReflectionMethod(IEncryptionProfileService::class, 'getWriteKey'))->getReturnType()?->getName());
 		self::assertSame('string', (new ReflectionMethod(IEncryptionProfileService::class, 'getReadKey'))->getReturnType()?->getName());
 	}
 
 	public function testProviderContractsRemainClassMapDiscoverable(): void {
 		self::assertTrue(is_subclass_of(ICredentialServiceProvider::class, IBase::class));
-		self::assertTrue(is_subclass_of(IEncryptionTargetProvider::class, IBase::class));
 		self::assertTrue(method_exists(ICredentialServiceProvider::class, 'getServices'));
-		self::assertTrue(method_exists(IEncryptionTargetProvider::class, 'getTargets'));
 	}
 }

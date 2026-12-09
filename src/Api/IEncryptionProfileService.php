@@ -26,30 +26,31 @@ use Base3\CredentialFoundation\Dto\EncryptionKeyMaterial;
 interface IEncryptionProfileService {
 
 	/**
-	 * Returns the current assignment for a configured target.
-	 * A null result means no encryption is assigned; an unknown non-empty assignment
-	 * must not silently fall back to null or plaintext.
+	 * Lists the stable IDs of centrally configured profiles for schema-driven
+	 * configuration editors. Does not resolve keys or reveal source definitions.
+	 * The calling administration surface owns its access decision.
 	 *
-	 * @param string $targetId Stable ID from IEncryptionTargetProvider
-	 * @return string|null Assigned profile ID or null when no assignment exists
-	 * @throws \RuntimeException When an assignment is malformed
+	 * @return list<string> Profile IDs, sorted lexically; empty if none exist
+	 * @throws \RuntimeException If the stored profile catalog is invalid or unavailable
 	 */
-	public function getAssignedProfileId(string $targetId): ?string;
+	public function getProfileIds(): array;
 
 	/**
-	 * Resolves the assigned profile's active encryption method and key for new data.
-	 * A missing assignment returns null. An invalid profile, method, key ID or source
-	 * MUST throw instead of permitting plaintext writes. Secret material stays in memory.
+	 * Resolves the selected profile's active encryption method and key for new data.
+	 * Only a null profile reference explicitly means no encryption. An empty,
+	 * unknown or invalid non-null profile, method, key ID or source MUST throw.
+	 * Secret material stays in memory; no profile or assignment is written.
 	 *
-	 * @param string $targetId Stable ID of the consuming resource
-	 * @return EncryptionKeyMaterial|null Resolved write key, or null if unassigned
-	 * @throws \RuntimeException When configured encryption cannot be used safely
+	 * @param string|null $profileId Stable configured profile ID or null for no encryption
+	 * @return EncryptionKeyMaterial|null Resolved key, or null only for a null reference
+	 * @throws \RuntimeException When the selected encryption cannot be used safely
+	 * @throws \InvalidArgumentException For an invalid profile ID or method
 	 */
-	public function getWriteKey(string $targetId): ?EncryptionKeyMaterial;
+	public function getWriteKey(?string $profileId): ?EncryptionKeyMaterial;
 
 	/**
 	 * Resolves a historical key from its globally unique ID and stored method.
-	 * This operation is intentionally independent of current assignments: the same
+	 * This operation is intentionally independent of current profile references: the same
 	 * consumer may previously have used another profile. Never return an unrelated
 	 * key on a method mismatch, missing ID or duplicate definition.
 	 *

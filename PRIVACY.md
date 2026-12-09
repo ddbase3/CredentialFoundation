@@ -159,7 +159,7 @@ Those items are not implemented by CredentialFoundation itself.
 ## Managed encryption contracts
 
 CredentialFoundation now also declares neutral contracts and DTOs for discovering
-configured encryption targets and retrieving a managed encryption key. It does
+configured encryption profile IDs and retrieving a managed encryption key. It does
 not implement a key store, persist profiles, resolve key sources, log secret
 material or expose a browser administration interface. Actual retention and
 secret processing belong to the KeyHarbor implementation or another selected
