@@ -225,3 +225,7 @@ the implementing plugins; this foundation persists nothing.
 The OAuth2 provider definition selects one confidential client authentication
 method and documents whether the provider omits unchanged scopes in its token
 response. Neither behavior adds a recipient or persists secrets.
+
+Whole-authorization revocation is a provider contract rather than a new
+credential store or scope. Providers such as DeviantArt can revoke all
+tokens belonging to the same application/user authorization.

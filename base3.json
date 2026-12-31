@@ -2,7 +2,7 @@
 	"manifestVersion": 1,
 	"name": "CredentialFoundation",
 	"namespace": "Base3\\CredentialFoundation",
-	"version": "5.1.1",
+	"version": "5.2.0",
 	"description": "Implementation-neutral API credential and managed encryption contracts for BASE3.",
 	"license": "GPL-3.0-or-later",
 	"maintainers": [

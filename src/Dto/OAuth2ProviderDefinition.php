@@ -25,13 +25,16 @@ final class OAuth2ProviderDefinition {
 	 * only when the provider follows RFC 6749 section 5.1 (unchanged requested scope).
 	 * Explicitly returned scopes must always include every required scope.
 	 * @param string $clientAuthentication Standard confidential client authentication method at the token endpoint.
+	 * @param bool $revokesEntireGrant Revoking the refresh token revokes the associated authorization and all its tokens.
 	 */
 	public function __construct(
 		public readonly string $authorizationUrl, public readonly string $tokenUrl,
 		public readonly array $scopes, public readonly ?string $revocationUrl = null,
 		public readonly bool $allowOmittedScope = false,
-		public readonly string $clientAuthentication = 'client_secret_basic'
+		public readonly string $clientAuthentication = 'client_secret_basic',
+		public readonly bool $revokesEntireGrant = false
 	) {
+		if ($revokesEntireGrant && $revocationUrl === null) throw new \InvalidArgumentException('Missing OAuth2 revocation endpoint.');
 		if (!in_array($clientAuthentication, ['client_secret_basic', 'client_secret_post'], true)) {
 			throw new \InvalidArgumentException('Invalid OAuth2 client authentication method.');
 		}

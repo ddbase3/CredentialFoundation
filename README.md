@@ -344,3 +344,7 @@ A provider may explicitly declare that unchanged scopes are omitted in the token
 response (RFC 6749 section 5.1); returned scopes must always contain every
 required scope. It does not implement OIDC login.
 KeyHarbor owns the state and tokens. No new credential grant is implied.
+
+OAuth2ProviderDefinition declares whether revoking a refresh token revokes
+the complete authorization. The default remains per-token withdrawal. The
+connection service uses exactly the documented provider revocation semantics.
