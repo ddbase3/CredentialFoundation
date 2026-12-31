@@ -339,5 +339,8 @@ contract. IOAuth2Provider supplies code-owned HTTPS endpoints, scopes and
 remote identity verification. IOAuth2AccountConnectionService exposes only
 browser handoff and status through an authorized host boundary. This initial
 contract supports confidential, renewable authorization-code clients with
-S256 PKCE and client_secret_basic; it does not implement OIDC login.
+S256 PKCE and code-owned client_secret_basic or client_secret_post authentication.
+A provider may explicitly declare that unchanged scopes are omitted in the token
+response (RFC 6749 section 5.1); returned scopes must always contain every
+required scope. It does not implement OIDC login.
 KeyHarbor owns the state and tokens. No new credential grant is implied.

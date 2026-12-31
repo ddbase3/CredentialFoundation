@@ -1,14 +1,40 @@
 <?php declare(strict_types=1);
 
+/***********************************************************************
+ * This file is part of CredentialFoundation for BASE3 Framework.
+ *
+ * CredentialFoundation defines reusable credential and encryption contracts.
+ * It supplies DTOs and stateless signing support for BASE3 integrations.
+ * Credential storage and management belong to implementation plugins.
+ *
+ * Developed by Daniel Dahme
+ * Licensed under GPL-3.0
+ * https://www.gnu.org/licenses/gpl-3.0.en.html
+ *
+ * https://base3.de
+ * https://github.com/ddbase3/CredentialFoundation
+ **********************************************************************/
+
 namespace Base3\CredentialFoundation\Dto;
 
 /** Code-owned endpoints and required scopes for renewable confidential PKCE clients. */
 final class OAuth2ProviderDefinition {
-	/** @param list<string> $scopes Required user scopes. */
+	/**
+	 * @param list<string> $scopes Required user scopes.
+	 * @param bool $allowOmittedScope Allow a successful token response to omit scope
+	 * only when the provider follows RFC 6749 section 5.1 (unchanged requested scope).
+	 * Explicitly returned scopes must always include every required scope.
+	 * @param string $clientAuthentication Standard confidential client authentication method at the token endpoint.
+	 */
 	public function __construct(
 		public readonly string $authorizationUrl, public readonly string $tokenUrl,
-		public readonly array $scopes, public readonly ?string $revocationUrl = null
+		public readonly array $scopes, public readonly ?string $revocationUrl = null,
+		public readonly bool $allowOmittedScope = false,
+		public readonly string $clientAuthentication = 'client_secret_basic'
 	) {
+		if (!in_array($clientAuthentication, ['client_secret_basic', 'client_secret_post'], true)) {
+			throw new \InvalidArgumentException('Invalid OAuth2 client authentication method.');
+		}
 		foreach (array_filter([$authorizationUrl,$tokenUrl,$revocationUrl], static fn($url) => $url !== null) as $url) {
 			$p = parse_url($url);
 			if (!$p || ($p['scheme'] ?? '') !== 'https' || empty($p['host']) ||

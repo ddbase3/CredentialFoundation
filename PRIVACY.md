@@ -221,3 +221,7 @@ The DTOs carry application secrets and access tokens in memory only. They
 disallow serialization and redact debug metadata. Host authorization and
 retention, external recipient selection and encrypted persistence belong to
 the implementing plugins; this foundation persists nothing.
+
+The OAuth2 provider definition selects one confidential client authentication
+method and documents whether the provider omits unchanged scopes in its token
+response. Neither behavior adds a recipient or persists secrets.
