@@ -331,3 +331,13 @@ The detailed contract and operational reference is available in
 The current XRM project handles CORS at the host HTTP transport boundary,
 using the existing KeyHarbor service catalog. The plugin itself introduces
 no alternate CORS service, authorization engine or credential state store.
+
+## Outbound OAuth 2.0
+
+IOAuth2ConnectionService is the trusted host-facing renewable authorization
+contract. IOAuth2Provider supplies code-owned HTTPS endpoints, scopes and
+remote identity verification. IOAuth2AccountConnectionService exposes only
+browser handoff and status through an authorized host boundary. This initial
+contract supports confidential, renewable authorization-code clients with
+S256 PKCE and client_secret_basic; it does not implement OIDC login.
+KeyHarbor owns the state and tokens. No new credential grant is implied.

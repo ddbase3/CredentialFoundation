@@ -214,3 +214,10 @@ created by this contract. Operators must separately assess any approved web
 client as a recipient of responses it is already authorized to read and verify
 actual HTTP request logging/retention. See
 `docs/http-service-publication-and-cors.md` for the ownership boundary.
+
+## Outbound OAuth 2.0 contracts
+
+The DTOs carry application secrets and access tokens in memory only. They
+disallow serialization and redact debug metadata. Host authorization and
+retention, external recipient selection and encrypted persistence belong to
+the implementing plugins; this foundation persists nothing.
