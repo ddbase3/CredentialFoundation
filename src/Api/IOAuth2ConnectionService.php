@@ -6,7 +6,7 @@ use Base3\CredentialFoundation\Dto\OAuth2Application;
 use Base3\CredentialFoundation\Dto\OAuth2AccessToken;
 
 /**
- * Trusted server-side renewable OAuth2 grants. Host callers must authorize the
+ * Trusted server-side OAuth2 grants. Host callers must authorize the
  * resource and actor before every call. No method is an Internet-facing API.
  */
 interface IOAuth2ConnectionService {
@@ -33,7 +33,7 @@ interface IOAuth2ConnectionService {
 	 * @throws \RuntimeException On mismatch, denial, or unconfirmed exchange.
 	 */
 	public function complete(OAuth2Application $app, string $actor, string $callback, string $state, #[\SensitiveParameter] ?string $code, callable $authorizeAgain): void;
-	/** @param OAuth2Application $app Authorized current configuration. @return OAuth2AccessToken In-process grant; refreshes if necessary. @throws \RuntimeException On absent, invalid or failed grant. */
+	/** @param OAuth2Application $app Authorized current configuration. @return OAuth2AccessToken In-process grant; refreshes if supported and necessary, otherwise expired grants require reauthorization. @throws \RuntimeException On absent, invalid or failed grant. */
 	public function credentials(OAuth2Application $app): OAuth2AccessToken;
 	/** @param OAuth2Application $app Authorized current configuration. @return void Remove local grant and pending attempt before attempting remote revocation. @throws \RuntimeException On storage failure or unconfirmed remote revocation (local grant stays removed). */
 	public function disconnect(OAuth2Application $app): void;

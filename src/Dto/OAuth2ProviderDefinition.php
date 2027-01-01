@@ -17,7 +17,7 @@
 
 namespace Base3\CredentialFoundation\Dto;
 
-/** Code-owned endpoints and required scopes for renewable confidential PKCE clients. */
+/** Code-owned endpoints and required scopes for confidential authorization-code clients. */
 final class OAuth2ProviderDefinition {
 	/**
 	 * @param list<string> $scopes Required user scopes.
@@ -26,13 +26,15 @@ final class OAuth2ProviderDefinition {
 	 * Explicitly returned scopes must always include every required scope.
 	 * @param string $clientAuthentication Standard confidential client authentication method at the token endpoint.
 	 * @param bool $revokesEntireGrant Revoking the refresh token revokes the associated authorization and all its tokens.
+	 * @param bool $usePkce Use S256 PKCE; false only for a documented confidential code protocol without PKCE.
 	 */
 	public function __construct(
 		public readonly string $authorizationUrl, public readonly string $tokenUrl,
 		public readonly array $scopes, public readonly ?string $revocationUrl = null,
 		public readonly bool $allowOmittedScope = false,
 		public readonly string $clientAuthentication = 'client_secret_basic',
-		public readonly bool $revokesEntireGrant = false
+		public readonly bool $revokesEntireGrant = false,
+		public readonly bool $usePkce = true
 	) {
 		if ($revokesEntireGrant && $revocationUrl === null) throw new \InvalidArgumentException('Missing OAuth2 revocation endpoint.');
 		if (!in_array($clientAuthentication, ['client_secret_basic', 'client_secret_post'], true)) {

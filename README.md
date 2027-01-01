@@ -334,11 +334,11 @@ no alternate CORS service, authorization engine or credential state store.
 
 ## Outbound OAuth 2.0
 
-IOAuth2ConnectionService is the trusted host-facing renewable authorization
-contract. IOAuth2Provider supplies code-owned HTTPS endpoints, scopes and
-remote identity verification. IOAuth2AccountConnectionService exposes only
-browser handoff and status through an authorized host boundary. This initial
-contract supports confidential, renewable authorization-code clients with
+IOAuth2ConnectionService is the trusted host-facing authorization
+contract. IOAuth2GrantProvider is the common discovery contract. IOAuth2Provider
+supplies standard renewable OAuth2 account verification. IOAuth2AccountConnectionService exposes only
+browser handoff and status through an authorized host boundary. The standard
+protocol supports confidential, renewable authorization-code clients with
 S256 PKCE and code-owned client_secret_basic or client_secret_post authentication.
 A provider may explicitly declare that unchanged scopes are omitted in the token
 response (RFC 6749 section 5.1); returned scopes must always contain every
@@ -348,3 +348,15 @@ KeyHarbor owns the state and tokens. No new credential grant is implied.
 OAuth2ProviderDefinition declares whether revoking a refresh token revokes
 the complete authorization. The default remains per-token withdrawal. The
 connection service uses exactly the documented provider revocation semantics.
+
+IOAuth2DelegatedGrantProvider extends the same discovery contract for
+providers issuing a verified delegated resource token instead of a standard
+refresh token. It owns only the remote exchange and revocation protocol;
+IOAuth2ConnectionService still owns the one-time authorization attempt,
+actor/resource binding, lock, checking authorization again and encrypted
+persistence. OAuth2DelegatedGrant contains the verified resource ID, access
+token, optional confirmed expiry and provider-verified revocation subject.
+An absent fixed expiry is not a guarantee of lifetime validity. Expired
+delegated grants require interactive authorization, never a fake refresh.
+S256 is the default; a documented confidential code flow without PKCE may
+explicitly set usePkce=false. The same state binding remains mandatory.

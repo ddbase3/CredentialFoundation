@@ -229,3 +229,9 @@ response. Neither behavior adds a recipient or persists secrets.
 Whole-authorization revocation is a provider contract rather than a new
 credential store or scope. Providers such as DeviantArt can revoke all
 tokens belonging to the same application/user authorization.
+
+Delegated resource grants carry the provider's verified resource identity,
+token, optional expiry and revocation subject in memory. The DTO prevents
+serialization and redacts debug information. It adds no storage or endpoints.
+Providers may exchange a user grant for a resource token without retaining
+the original user token. KeyHarbor owns persistent grant records and withdrawal.
