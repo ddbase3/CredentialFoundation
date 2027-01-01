@@ -235,3 +235,14 @@ token, optional expiry and revocation subject in memory. The DTO prevents
 serialization and redacts debug information. It adds no storage or endpoints.
 Providers may exchange a user grant for a resource token without retaining
 the original user token. KeyHarbor owns persistent grant records and withdrawal.
+
+## Provider-issued login configurations
+
+OAuth2Application may contain a provider-issued non-secret configuration ID.
+OAuth2ProviderDefinition declares its authorization parameter name and any
+fixed provider options. The connection service sends the configuration
+instead of an independently constructed scope query; providers must still
+verify all required permissions. The configuration ID becomes part of the
+grant binding, so changing it requires fresh authorization. Applications
+without a configuration preserve their existing binding. These DTOs do not
+persist grants or add another authorization route.

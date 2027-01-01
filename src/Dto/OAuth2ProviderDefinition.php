@@ -27,6 +27,12 @@ final class OAuth2ProviderDefinition {
 	 * @param string $clientAuthentication Standard confidential client authentication method at the token endpoint.
 	 * @param bool $revokesEntireGrant Revoking the refresh token revokes the associated authorization and all its tokens.
 	 * @param bool $usePkce Use S256 PKCE; false only for a documented confidential code protocol without PKCE.
+	 * @param string|null $configurationIdParameter Provider-defined authorization parameter for an
+	 * application-specific login configuration that determines requested scopes instead of the scope query.
+	 * Required scopes remain binding for grant verification.
+	 * @param array<string,string> $authorizationParameters Fixed, code-owned provider authorization options.
+	 * They may not replace state, credentials, response type, scope, redirect, PKCE or the configuration ID.
+	 * @throws \InvalidArgumentException For invalid endpoints, scopes or authorization options.
 	 */
 	public function __construct(
 		public readonly string $authorizationUrl, public readonly string $tokenUrl,
@@ -34,8 +40,23 @@ final class OAuth2ProviderDefinition {
 		public readonly bool $allowOmittedScope = false,
 		public readonly string $clientAuthentication = 'client_secret_basic',
 		public readonly bool $revokesEntireGrant = false,
-		public readonly bool $usePkce = true
+		public readonly bool $usePkce = true,
+		public readonly ?string $configurationIdParameter = null,
+		public readonly array $authorizationParameters = []
 	) {
+		$reserved = ['state','client_id','client_secret','redirect_uri','response_type','scope','code_challenge','code_challenge_method'];
+		if ($configurationIdParameter !== null) {
+			if (!preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $configurationIdParameter) || in_array($configurationIdParameter, $reserved, true)) {
+				throw new \InvalidArgumentException('Invalid OAuth2 configuration parameter.');
+			}
+			$reserved[] = $configurationIdParameter;
+		}
+		foreach ($authorizationParameters as $name => $value) {
+			if (!is_string($name) || !preg_match('/^[a-z][a-z0-9_]{0,63}$/D', $name) || in_array($name, $reserved, true)
+				|| !is_string($value) || $value === '' || strlen($value) > 255 || preg_match('/[\x00-\x20\x7f]/', $value)) {
+				throw new \InvalidArgumentException('Invalid OAuth2 authorization parameter.');
+			}
+		}
 		if ($revokesEntireGrant && $revocationUrl === null) throw new \InvalidArgumentException('Missing OAuth2 revocation endpoint.');
 		if (!in_array($clientAuthentication, ['client_secret_basic', 'client_secret_post'], true)) {
 			throw new \InvalidArgumentException('Invalid OAuth2 client authentication method.');

@@ -360,3 +360,14 @@ An absent fixed expiry is not a guarantee of lifetime validity. Expired
 delegated grants require interactive authorization, never a fake refresh.
 S256 is the default; a documented confidential code flow without PKCE may
 explicitly set usePkce=false. The same state binding remains mandatory.
+
+## Provider-issued login configurations
+
+OAuth2Application may contain a provider-issued non-secret configuration ID.
+OAuth2ProviderDefinition declares its authorization parameter name and any
+fixed provider options. The connection service sends the configuration
+instead of an independently constructed scope query; providers must still
+verify all required permissions. The configuration ID becomes part of the
+grant binding, so changing it requires fresh authorization. Applications
+without a configuration preserve their existing binding. These DTOs do not
+persist grants or add another authorization route.
